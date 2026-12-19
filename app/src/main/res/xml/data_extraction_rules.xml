@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Privacy first: workout data is never copied to Google's automatic cloud backup.
+    STRIDE will offer its own opt-in, encrypted backup instead. Direct device-to-device
+    transfer (e.g. when moving to a new phone) remains allowed.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </cloud-backup>
+</data-extraction-rules>

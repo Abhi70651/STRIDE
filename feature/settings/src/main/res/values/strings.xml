@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme_system">Follow system</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_units">Units</string>
+    <string name="settings_units_metric">Metric (km, km/h, m)</string>
+    <string name="settings_units_imperial">Imperial (mi, mph, ft)</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_privacy_headline">Your data stays on this phone</string>
+    <string name="settings_privacy_local">Workouts, routes and your profile are stored only on this device.</string>
+    <string name="settings_privacy_account">No account, no sign-in and no server are required.</string>
+    <string name="settings_privacy_tracking">No ads, no analytics, no third-party trackers.</string>
+    <string name="settings_privacy_location">Location will be used only while you record a workout.</string>
+    <string name="settings_backup">Backup</string>
+    <string name="settings_backup_title">Encrypted Google Drive backup</string>
+    <string name="settings_backup_message">Optional, end-to-end encrypted backups to your own Google Drive are planned for a future update. Nothing is uploaded today.</string>
+    <string name="settings_backup_unavailable">Not available yet</string>
+    <string name="settings_version">STRIDE version %1$s</string>
+    <string name="settings_error">Settings could not be loaded.</string>
+</resources>

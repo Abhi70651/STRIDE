@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="progress_title">Progress</string>
+    <string name="progress_this_week">This week</string>
+    <string name="progress_this_month">This month</string>
+    <string name="progress_distance_trend">Distance · last %1$d weeks</string>
+    <string name="progress_personal_records">Personal records</string>
+    <string name="progress_distance">Distance</string>
+    <string name="progress_workouts">Workouts</string>
+    <string name="progress_time">Time</string>
+    <string name="progress_avg_pace">Avg pace</string>
+    <string name="progress_elevation">Elevation</string>
+    <string name="progress_longest">Longest</string>
+    <string name="progress_period_empty">No completed workouts in this period yet.</string>
+    <string name="progress_trend_empty_title">No trend yet</string>
+    <string name="progress_trend_empty_message">Record workouts and your weekly distance will be charted here.</string>
+    <string name="progress_records_empty_title">No personal records yet</string>
+    <string name="progress_records_empty_message">Best efforts over 1K, 1 mile, 5K and 10K (10, 20 and 40K for cycling) are calculated from your splits automatically.</string>
+    <string name="progress_record_mile">1 mile</string>
+    <string name="progress_record_km">%1$dK</string>
+    <string name="progress_error">Your statistics could not be loaded.</string>
+</resources>

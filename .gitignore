@@ -1,0 +1,33 @@
+# Gradle / build
+.gradle/
+build/
+**/build/
+.kotlin/
+# Machine-specific
+local.properties
+# IDE
+.idea/
+*.iml
+.vscode/
+# Secrets — never commit (signing keys, credentials, API keys)
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+keystore.properties
+signing.properties
+google-services.json
+client_secret*.json
+credentials*.json
+service-account*.json
+*.env
+.env*
+!keystore.properties.example
+# OS
+.DS_Store
+Thumbs.db
+# Logs / dumps
+*.log
+*.hprof
+captures/

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">History</string>
+    <string name="history_empty_title">No workouts recorded</string>
+    <string name="history_empty_message">Every run, walk, ride and hike you record will be listed here, grouped by month.</string>
+    <string name="history_empty_action">Choose an activity</string>
+    <string name="history_filter_all">All</string>
+    <string name="history_filter_empty_title">Nothing for this filter</string>
+    <string name="history_filter_empty_message">You have no workouts of this type yet.</string>
+    <string name="history_error">Your workout history could not be loaded.</string>
+</resources>

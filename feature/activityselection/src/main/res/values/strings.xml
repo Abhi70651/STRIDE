@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="track_title">Track</string>
+    <string name="track_subtitle">New session</string>
+    <string name="track_choose_activity">Choose activity</string>
+    <string name="track_gps_title">GPS tracking is coming next</string>
+    <string name="track_gps_message">Live GPS recording arrives in the next update. Your activity choice is saved and will be ready when it does. Location will only be used while you record.</string>
+    <string name="track_start">Start</string>
+    <string name="track_start_activity">Start %1$s</string>
+    <string name="track_not_available">GPS tracking is not available yet in this version.</string>
+</resources>

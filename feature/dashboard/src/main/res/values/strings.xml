@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_brand" translatable="false">STRIDE</string>
+    <string name="home_greeting_morning">Good morning</string>
+    <string name="home_greeting_afternoon">Good afternoon</string>
+    <string name="home_greeting_evening">Good evening</string>
+    <string name="home_greeting_with_name">%1$s, %2$s</string>
+    <string name="home_this_week">This week</string>
+    <string name="home_workouts">Workouts</string>
+    <string name="home_time">Time</string>
+    <string name="home_avg_pace">Avg pace</string>
+    <string name="home_weekly_goal">Weekly goal</string>
+    <string name="home_goal_progress">%1$s of %2$s</string>
+    <string name="home_no_goal">No weekly goal yet.</string>
+    <string name="home_set_goal">Set goal</string>
+    <string name="home_start_activity">Start activity</string>
+    <string name="home_recent_workouts">Recent workouts</string>
+    <string name="home_no_workouts_title">No workouts yet</string>
+    <string name="home_no_workouts_message">Your recorded workouts will appear here. Everything stays on this device.</string>
+    <string name="home_error">Your data could not be loaded.</string>
+</resources>

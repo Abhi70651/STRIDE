@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="activity_running">Running</string>
+    <string name="activity_walking">Walking</string>
+    <string name="activity_cycling">Cycling</string>
+    <string name="activity_hiking">Hiking</string>
+    <string name="designsystem_retry">Try again</string>
+    <string name="designsystem_navigate_back">Back</string>
+</resources>
