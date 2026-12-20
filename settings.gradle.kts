@@ -29,6 +29,7 @@ include(":app")
 include(":domain")
 include(":core:common")
 include(":core:testing")
+include(":core:tracking")            // GPS engine, filters, metrics
 
 // Android infrastructure
 include(":data")
@@ -43,3 +44,4 @@ include(":feature:history")            // History
 include(":feature:progress")           // Progress
 include(":feature:profile")            // Profile
 include(":feature:settings")           // Settings
+include(":feature:tracking")           // Live workout, foreground service, summary

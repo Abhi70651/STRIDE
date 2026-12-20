@@ -3,9 +3,15 @@
     <string name="track_title">Track</string>
     <string name="track_subtitle">New session</string>
     <string name="track_choose_activity">Choose activity</string>
-    <string name="track_gps_title">GPS tracking is coming next</string>
-    <string name="track_gps_message">Live GPS recording arrives in the next update. Your activity choice is saved and will be ready when it does. Location will only be used while you record.</string>
+    <string name="track_gps_title">Location stays on your phone</string>
+    <string name="track_gps_message">GPS is used only while you record a workout. Your route is stored on this device and never uploaded. Recording continues with the screen locked; a notification shows it is running.</string>
     <string name="track_start">Start</string>
     <string name="track_start_activity">Start %1$s</string>
-    <string name="track_not_available">GPS tracking is not available yet in this version.</string>
+    <string name="track_in_progress_title">Workout in progress</string>
+    <string name="track_paused_title">Workout paused</string>
+    <string name="track_recovered_title">Unfinished workout</string>
+    <string name="track_in_progress_detail">%1$s · %2$s · %3$s</string>
+    <string name="track_return_to_workout">Return to workout</string>
+    <string name="track_saved_title">Workout saved</string>
+    <string name="track_view_summary">View summary</string>
 </resources>

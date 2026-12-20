@@ -3,6 +3,6 @@
     <color name="stride_ink">#FF111111</color>
     <color name="stride_white">#FFFFFFFF</color>
     <color name="stride_volt">#FFC8F31D</color>
-    <color name="ic_launcher_background">#FF111111</color>
+    <color name="ic_launcher_background">#FFC8F31D</color>
     <color name="splash_background">#FFFFFFFF</color>
 </resources>

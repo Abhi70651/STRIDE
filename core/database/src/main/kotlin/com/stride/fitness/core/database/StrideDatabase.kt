@@ -1,5 +1,6 @@
 package com.stride.fitness.core.database
 
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
@@ -27,6 +28,10 @@ import com.stride.fitness.core.database.entity.WorkoutEntity
     ],
     version = StrideDatabase.VERSION,
     exportSchema = true,
+    autoMigrations = [
+        // v2: location_points gains segment, activeElapsedMs and rejectReason (purely additive).
+        AutoMigration(from = 1, to = 2),
+    ],
 )
 @TypeConverters(Converters::class)
 abstract class StrideDatabase : RoomDatabase() {
@@ -38,6 +43,6 @@ abstract class StrideDatabase : RoomDatabase() {
 
     companion object {
         const val NAME = "stride.db"
-        const val VERSION = 1
+        const val VERSION = 2
     }
 }

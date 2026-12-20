@@ -20,9 +20,9 @@ class MetricFormatterTest {
 
     @Test
     fun `seconds to pace returns placeholder for invalid input`() {
-        assertEquals(MetricFormatter.PLACEHOLDER, MetricFormatter.secondsToPace(0.0))
-        assertEquals(MetricFormatter.PLACEHOLDER, MetricFormatter.secondsToPace(-5.0))
-        assertEquals(MetricFormatter.PLACEHOLDER, MetricFormatter.secondsToPace(Double.NaN))
+        assertEquals(MetricFormatter.PACE_PLACEHOLDER, MetricFormatter.secondsToPace(0.0))
+        assertEquals(MetricFormatter.PACE_PLACEHOLDER, MetricFormatter.secondsToPace(-5.0))
+        assertEquals(MetricFormatter.PACE_PLACEHOLDER, MetricFormatter.secondsToPace(Double.NaN))
     }
 
     @Test
@@ -36,7 +36,7 @@ class MetricFormatterTest {
     fun `pace converts to per-mile in imperial`() {
         assertEquals(FormattedValue("5:00", "/km"), MetricFormatter.pace(300.0, UnitSystem.METRIC))
         assertEquals(FormattedValue("8:03", "/mi"), MetricFormatter.pace(300.0, UnitSystem.IMPERIAL))
-        assertEquals(FormattedValue("--", "/km"), MetricFormatter.pace(null, UnitSystem.METRIC))
+        assertEquals(FormattedValue("--:--", "/km"), MetricFormatter.pace(null, UnitSystem.METRIC))
     }
 
     @Test

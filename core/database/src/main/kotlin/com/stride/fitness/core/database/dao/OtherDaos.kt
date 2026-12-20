@@ -12,11 +12,21 @@ import com.stride.fitness.core.database.entity.PersonalRecordEntity
 import com.stride.fitness.core.database.entity.UserProfileEntity
 import kotlinx.coroutines.flow.Flow
 
-/** GPS points. Incremental inserts will be used by the tracking service in the next phase. */
+/** GPS points. The tracking engine appends them in batches while a workout is recorded. */
 @Dao
 interface LocationPointDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(point: LocationPointEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertAll(points: List<LocationPointEntity>)
+
+    /** Recording order. Row ids are monotonic, unlike wall-clock timestamps. */
+    @Query("SELECT * FROM location_points WHERE workoutId = :workoutId ORDER BY id ASC")
+    suspend fun getForWorkoutInRecordingOrder(workoutId: Long): List<LocationPointEntity>
+
+    @Query("SELECT * FROM location_points WHERE workoutId = :workoutId AND isAccepted = 1 ORDER BY id ASC")
+    suspend fun getAcceptedInRecordingOrder(workoutId: Long): List<LocationPointEntity>
 
     @Query("SELECT * FROM location_points WHERE workoutId = :workoutId ORDER BY timestamp ASC")
     suspend fun getForWorkout(workoutId: Long): List<LocationPointEntity>

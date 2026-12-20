@@ -13,7 +13,11 @@ import androidx.room.migration.Migration
  * 3. Build once; Room exports `schemas/<n+1>.json`. Commit it.
  * 4. Add a `MigrationTestHelper` test in androidTest that migrates n -> n + 1.
  *
- * Version 1 is the initial schema, so no migrations exist yet.
+ * History:
+ * - 1 -> 2: additive columns on location_points; declared as an `@AutoMigration` on
+ *   [com.stride.fitness.core.database.StrideDatabase] (verified against schemas/1.json at build time).
+ *
+ * Hand-written migrations for non-additive changes go in [ALL].
  */
 object StrideMigrations {
     val ALL: Array<Migration> = emptyArray()

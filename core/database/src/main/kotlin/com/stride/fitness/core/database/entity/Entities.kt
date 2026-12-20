@@ -59,6 +59,10 @@ data class LocationPointEntity(
     val bearingDeg: Float?,
     val timestamp: Instant,
     @ColumnInfo(defaultValue = "1") val isAccepted: Boolean,
+    // Added in schema version 2 (additive auto-migration).
+    @ColumnInfo(defaultValue = "0") val segment: Int = 0,
+    val activeElapsedMs: Long? = null,
+    val rejectReason: String? = null,
 )
 
 @Entity(

@@ -8,6 +8,6 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object HistoryDestination
 
-fun NavGraphBuilder.historyScreen(onStartActivity: () -> Unit) {
-    composable<HistoryDestination> { HistoryRoute(onStartActivity = onStartActivity) }
+fun NavGraphBuilder.historyScreen(onStartActivity: () -> Unit, onOpenWorkout: (Long) -> Unit) {
+    composable<HistoryDestination> { HistoryRoute(onStartActivity = onStartActivity, onOpenWorkout = onOpenWorkout) }
 }

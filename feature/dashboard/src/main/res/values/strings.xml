@@ -18,4 +18,5 @@
     <string name="home_no_workouts_title">No workouts yet</string>
     <string name="home_no_workouts_message">Your recorded workouts will appear here. Everything stays on this device.</string>
     <string name="home_error">Your data could not be loaded.</string>
+    <string name="home_tagline" translatable="false">MOVE WITH PURPOSE</string>
 </resources>

@@ -43,6 +43,43 @@ abstract class WorkoutDao {
     @Query("DELETE FROM workouts WHERE id = :id")
     abstract suspend fun deleteById(id: Long): Int
 
+    @Query("SELECT * FROM workouts WHERE id = :id")
+    abstract suspend fun getById(id: Long): WorkoutEntity?
+
+    /** Most recent workout that was started but never completed (crash / process death). */
+    @Query("SELECT * FROM workouts WHERE status != 'COMPLETED' ORDER BY startTime DESC LIMIT 1")
+    abstract suspend fun findUnfinished(): WorkoutEntity?
+
+    @Query("DELETE FROM workouts WHERE id = :id AND status != 'COMPLETED'")
+    abstract suspend fun deleteUnfinished(id: Long): Int
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    abstract suspend fun insertInProgress(workout: WorkoutEntity): Long
+
+    /** Progress snapshot of a running session; never touches a completed workout. */
+    @Transaction
+    open suspend fun updateProgress(workout: WorkoutEntity): Boolean {
+        val stored = getById(workout.id) ?: return false
+        if (stored.status == COMPLETED) return false
+        return updateWorkout(workout) == 1
+    }
+
+    /**
+     * Turns a recorded session into a completed workout with its splits, atomically.
+     * Returns false (and changes nothing) when the workout is missing or already completed,
+     * which makes a repeated "finish" harmless.
+     */
+    @Transaction
+    open suspend fun completeWorkout(workout: WorkoutEntity, splits: List<SplitEntity>): Boolean {
+        require(workout.status == COMPLETED) { "completeWorkout needs a COMPLETED workout" }
+        val stored = getById(workout.id) ?: return false
+        if (stored.status == COMPLETED) return false
+        updateWorkout(workout)
+        deleteSplits(workout.id)
+        insertSplits(splits.map { it.copy(id = 0, workoutId = workout.id) })
+        return true
+    }
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     protected abstract suspend fun insertWorkout(workout: WorkoutEntity): Long
 
@@ -83,5 +120,9 @@ abstract class WorkoutDao {
         insertSplits(splits.map { it.copy(id = 0, workoutId = id) })
         insertPoints(points.map { it.copy(id = 0, workoutId = id) })
         return id
+    }
+
+    private companion object {
+        const val COMPLETED = "COMPLETED"
     }
 }

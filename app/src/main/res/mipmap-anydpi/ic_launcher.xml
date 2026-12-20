@@ -1,6 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/ic_launcher_background" />
-    <foreground android:drawable="@drawable/ic_launcher_foreground" />
-    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
-</adaptive-icon>
+<!-- Legacy (non-adaptive) launcher icon: lime rounded square with the route mark. Devices on Android 8+ use mipmap-anydpi-v26. Original STRIDE artwork. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="@color/stride_volt"
+        android:pathData="M24,4 L84,4 A20,20 0 0 1 104,24 L104,84 A20,20 0 0 1 84,104 L24,104 A20,20 0 0 1 4,84 L4,24 A20,20 0 0 1 24,4 Z" />
+    <group
+        android:pivotX="54"
+        android:pivotY="56"
+        android:scaleX="1.3"
+        android:scaleY="1.3"
+        android:translateY="-2">
+        <!-- Route: an S of straight runs joined by half-turns -->
+        <path
+            android:pathData="M38,72 L62,72 A8,8 0 0 0 62,56 L46,56 A8,8 0 0 1 46,40 L70,40"
+            android:strokeColor="@color/stride_ink"
+            android:strokeWidth="6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <!-- Start and finish -->
+        <path
+            android:fillColor="@color/stride_ink"
+            android:pathData="M31.5,72 a6.5,6.5 0 1,0 13.0,0 a6.5,6.5 0 1,0 -13.0,0 Z M63.5,40 a6.5,6.5 0 1,0 13.0,0 a6.5,6.5 0 1,0 -13.0,0 Z" />
+    </group>
+</vector>

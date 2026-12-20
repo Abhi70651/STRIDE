@@ -15,6 +15,9 @@ data class FormattedValue(val value: String, val unit: String) {
 object MetricFormatter {
     const val PLACEHOLDER = "--"
 
+    /** Shown instead of a pace when there is not enough reliable data. */
+    const val PACE_PLACEHOLDER = "--:--"
+
     fun distance(metres: Double, units: UnitSystem): FormattedValue {
         val (amount, unit) = when (units) {
             UnitSystem.METRIC -> MetricConversions.metresToKilometres(metres) to "km"
@@ -29,7 +32,7 @@ object MetricFormatter {
         val seconds = when (units) {
             UnitSystem.METRIC -> secPerKm?.takeIf { it.isFinite() && it > 0 }
             UnitSystem.IMPERIAL -> secPerKm?.let(MetricConversions::paceSecPerKmToSecPerMile)
-        } ?: return FormattedValue(PLACEHOLDER, unit)
+        } ?: return FormattedValue(PACE_PLACEHOLDER, unit)
         return FormattedValue(secondsToPace(seconds), unit)
     }
 
@@ -46,10 +49,10 @@ object MetricFormatter {
 
     /**
      * Formats a pace in seconds as `m:ss` (e.g. 330.0 → "5:30"). Rounds to the nearest second,
-     * carrying into minutes (359.6 → "6:00"). Returns [PLACEHOLDER] for invalid input.
+     * carrying into minutes (359.6 → "6:00"). Returns [PACE_PLACEHOLDER] for invalid input.
      */
     fun secondsToPace(seconds: Double): String {
-        if (!seconds.isFinite() || seconds <= 0.0) return PLACEHOLDER
+        if (!seconds.isFinite() || seconds <= 0.0) return PACE_PLACEHOLDER
         val total = seconds.roundToLong()
         return String.format(Locale.ROOT, "%d:%02d", total / 60, total % 60)
     }

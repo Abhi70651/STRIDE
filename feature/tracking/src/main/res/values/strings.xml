@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Notification -->
+    <string name="tracking_channel_name">Workout recording</string>
+    <string name="tracking_channel_description">Shows the workout in progress with pause and finish controls.</string>
+    <string name="tracking_notification_title">%1$s · %2$s</string>
+    <string name="tracking_notification_starting">Workout</string>
+    <string name="tracking_notification_avg_pace">Avg pace %1$s</string>
+    <string name="tracking_notification_paused">Paused · %1$s</string>
+    <string name="tracking_notification_saving">Saving workout…</string>
+    <string name="tracking_notification_searching_gps">Searching for GPS signal…</string>
+    <string name="tracking_action_pause">Pause</string>
+    <string name="tracking_action_resume">Resume</string>
+    <string name="tracking_action_finish">Finish</string>
+
+    <!-- Live workout -->
+    <string name="live_current_pace">Current pace</string>
+    <string name="live_distance">Distance</string>
+    <string name="live_time">Time</string>
+    <string name="live_avg_pace">Avg pace</string>
+    <string name="live_speed">Speed</string>
+    <string name="live_gps_accuracy">GPS accuracy</string>
+    <string name="live_moving_time">Moving time</string>
+    <string name="live_paused">Paused</string>
+    <string name="live_saving">Saving…</string>
+    <string name="live_pause">Pause</string>
+    <string name="live_resume">Resume</string>
+    <string name="live_finish">Finish</string>
+    <string name="live_route_description">Route recorded so far</string>
+    <string name="live_route_waiting">Your route appears here once GPS has a fix.</string>
+    <string name="live_starting">Starting GPS…</string>
+    <string name="live_no_session_title">No workout in progress</string>
+    <string name="live_no_session_message">Start a workout from the Track tab.</string>
+    <string name="live_back">Back</string>
+    <string name="live_accuracy_value">±%1$d m</string>
+
+    <string name="live_gps_searching">Searching for GPS… Stay outdoors with a clear view of the sky.</string>
+    <string name="live_gps_lost">GPS signal lost. The timer keeps running; distance resumes when the signal returns.</string>
+    <string name="live_gps_disabled">Location is switched off. Turn it on to keep recording distance.</string>
+    <string name="live_gps_poor">Weak GPS signal: inaccurate positions are not counted.</string>
+    <string name="live_recovered">This workout was interrupted. Resume it or finish to save what was recorded.</string>
+    <string name="live_persist_failed">Couldn\'t save the latest GPS points yet. Recording continues and saving will be retried.</string>
+    <string name="live_save_failed">The workout could not be saved. It is paused; tap Finish to try again.</string>
+    <string name="live_open_location_settings">Location settings</string>
+
+    <string name="live_finish_title">Finish workout?</string>
+    <string name="live_finish_message">Save %1$s in %2$s to your history.</string>
+    <string name="live_finish_empty_message">No distance has been recorded yet. Save anyway, or discard it?</string>
+    <string name="live_finish_save">Save</string>
+    <string name="live_finish_keep_going">Keep going</string>
+    <string name="live_discard">Discard</string>
+    <string name="live_discard_title">Discard workout?</string>
+    <string name="live_discard_message">The recording will be deleted. This can\'t be undone.</string>
+    <string name="live_cancel">Cancel</string>
+
+    <!-- Permissions and errors -->
+    <string name="permission_title">Precise location needed</string>
+    <string name="permission_message">STRIDE measures distance and pace from GPS, which needs precise location. It is used only while you record a workout, stays on this phone and is never uploaded. Background location is not requested.</string>
+    <string name="permission_allow">Allow location</string>
+    <string name="permission_approximate_title">Approximate location isn\'t enough</string>
+    <string name="permission_approximate_message">With approximate location your position can be off by kilometres, so distance would be wrong. Please choose \"Precise\" when asked, or enable it in app settings.</string>
+    <string name="permission_blocked_title">Location permission is off</string>
+    <string name="permission_blocked_message">Location was denied for STRIDE. To record workouts, open app settings → Permissions → Location and choose \"While using the app\" with precise location on.</string>
+    <string name="permission_open_settings">Open app settings</string>
+    <string name="location_off_title">Turn on location</string>
+    <string name="location_off_message">Location services are switched off. Turn them on to record your route.</string>
+    <string name="start_refused_message">Couldn\'t start recording. Keep STRIDE open on screen and try again.</string>
+    <string name="error_location_unavailable">GPS isn\'t available right now. Make sure location is on, then resume.</string>
+    <string name="error_start_failed">The workout could not be created. Please try again.</string>
+    <string name="error_permission_revoked">Location permission was removed, so recording paused.</string>
+    <string name="try_again">Try again</string>
+
+    <!-- Summary -->
+    <string name="summary_title">Workout summary</string>
+    <string name="summary_duration">Duration</string>
+    <string name="summary_moving_time">Moving time</string>
+    <string name="summary_avg_pace">Avg pace</string>
+    <string name="summary_best_pace">Best pace</string>
+    <string name="summary_avg_speed">Avg speed</string>
+    <string name="summary_max_speed">Max speed</string>
+    <string name="summary_elevation">Elevation gain</string>
+    <string name="summary_calories">Calories</string>
+    <string name="summary_calories_unknown">Add your weight in Profile for an estimate</string>
+    <string name="summary_calories_value">%1$d kcal (est.)</string>
+    <string name="summary_splits">Splits</string>
+    <string name="summary_split_header_number">#</string>
+    <string name="summary_split_header_distance">Distance</string>
+    <string name="summary_split_header_time">Time</string>
+    <string name="summary_split_header_pace">Pace</string>
+    <string name="summary_split_header_elevation">Elev.</string>
+    <string name="summary_no_splits">No splits: the workout was too short.</string>
+    <string name="summary_route">Route</string>
+    <string name="summary_route_description">Route of this workout</string>
+    <string name="summary_not_found">This workout could not be found.</string>
+    <string name="summary_error">Couldn\'t load this workout.</string>
+</resources>

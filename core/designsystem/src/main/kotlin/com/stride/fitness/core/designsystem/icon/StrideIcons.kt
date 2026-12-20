@@ -33,6 +33,11 @@ object StrideIcons {
     @DrawableRes val Walking = R.drawable.ic_stride_directions_walk
     @DrawableRes val Cycling = R.drawable.ic_stride_directions_bike
     @DrawableRes val Hiking = R.drawable.ic_stride_hiking
+    @DrawableRes val Pause = R.drawable.ic_stride_pause
+    @DrawableRes val Play = R.drawable.ic_stride_play
+    @DrawableRes val Stop = R.drawable.ic_stride_stop
+    @DrawableRes val Gps = R.drawable.ic_stride_gps
+    @DrawableRes val GpsOff = R.drawable.ic_stride_gps_off
 }
 
 @Composable

@@ -36,9 +36,14 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 @Composable
-fun HistoryRoute(onStartActivity: () -> Unit, modifier: Modifier = Modifier, viewModel: HistoryViewModel = hiltViewModel()) {
+fun HistoryRoute(
+    onStartActivity: () -> Unit,
+    onOpenWorkout: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: HistoryViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    HistoryScreen(state, viewModel::setFilter, onStartActivity, viewModel::retry, modifier)
+    HistoryScreen(state, viewModel::setFilter, onStartActivity, viewModel::retry, modifier, onOpenWorkout)
 }
 
 @Composable
@@ -48,6 +53,7 @@ fun HistoryScreen(
     onStartActivity: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenWorkout: (Long) -> Unit = {},
 ) {
     val spacing = StrideTheme.spacing
     LazyColumn(
@@ -95,7 +101,7 @@ fun HistoryScreen(
                             )
                         }
                         items(group.workouts, key = { it.id }) { workout ->
-                            WorkoutRow(workout, state.units)
+                            WorkoutRow(workout, state.units, onClick = { onOpenWorkout(workout.id) })
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         }
                     }

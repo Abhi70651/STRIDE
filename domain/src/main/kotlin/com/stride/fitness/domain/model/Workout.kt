@@ -67,7 +67,27 @@ data class LocationPoint(
     val timestamp: Instant,
     /** False when the point was rejected by the GPS noise filter (kept for diagnostics). */
     val isAccepted: Boolean,
+    /**
+     * Continuous stretch of recording the point belongs to. A new segment starts on every
+     * resume (and when the filter re-anchors after a GPS jump); distance never bridges segments.
+     */
+    val segment: Int = 0,
+    /** Workout timer value (pauses excluded) when the fix was taken; `null` for legacy rows. */
+    val activeElapsedMs: Long? = null,
+    /** Why the GPS filter rejected this point; `null` when accepted. */
+    val rejectReason: GpsRejectReason? = null,
 )
+
+/** A vertex of a route drawing (accepted fixes only, usually thinned). */
+data class RoutePoint(val latitude: Double, val longitude: Double)
+
+/** Why a raw GPS sample was not used for distance. Stored so the filter can be tuned later. */
+enum class GpsRejectReason {
+    INVALID_COORDINATES,
+    INACCURATE,
+    STATIONARY,
+    IMPLAUSIBLE_SPEED,
+}
 
 /** A workout together with its splits, as shown on a summary screen. */
 data class WorkoutDetail(

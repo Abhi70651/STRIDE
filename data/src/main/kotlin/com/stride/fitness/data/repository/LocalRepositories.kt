@@ -1,6 +1,7 @@
 package com.stride.fitness.data.repository
 
 import com.stride.fitness.core.database.dao.BackupMetadataDao
+import com.stride.fitness.core.database.dao.LocationPointDao
 import com.stride.fitness.core.database.dao.PersonalRecordDao
 import com.stride.fitness.core.database.dao.UserProfileDao
 import com.stride.fitness.core.database.dao.WorkoutDao
@@ -18,9 +19,11 @@ import com.stride.fitness.domain.model.ThemePreference
 import com.stride.fitness.domain.model.UserProfile
 import com.stride.fitness.domain.model.Workout
 import com.stride.fitness.domain.model.WorkoutDetail
+import com.stride.fitness.domain.model.WorkoutStatus
 import com.stride.fitness.domain.repository.BackupMetadataRepository
 import com.stride.fitness.domain.repository.PersonalRecordRepository
 import com.stride.fitness.domain.repository.SettingsRepository
+import com.stride.fitness.domain.repository.TrackingRepository
 import com.stride.fitness.domain.repository.UserProfileRepository
 import com.stride.fitness.domain.repository.WorkoutRepository
 import kotlinx.coroutines.flow.Flow
@@ -59,6 +62,55 @@ internal class OfflineWorkoutRepository @Inject constructor(
         )
 
     override suspend fun deleteWorkout(id: Long): Boolean = workoutDao.deleteById(id) > 0
+}
+
+internal class OfflineTrackingRepository @Inject constructor(
+    private val workoutDao: WorkoutDao,
+    private val locationPointDao: LocationPointDao,
+) : TrackingRepository {
+
+    override suspend fun createInProgressWorkout(activityType: ActivityType, startTime: Instant): Long =
+        workoutDao.insertInProgress(
+            Workout(
+                activityType = activityType,
+                startTime = startTime,
+                endTime = null,
+                durationMs = 0,
+                movingTimeMs = 0,
+                distanceM = 0.0,
+                avgPaceSecKm = null,
+                bestPaceSecKm = null,
+                avgSpeedMps = 0.0,
+                maxSpeedMps = 0.0,
+                elevationGainM = 0.0,
+                caloriesKcal = null,
+                status = WorkoutStatus.IN_PROGRESS,
+                notes = null,
+                createdAt = startTime,
+            ).toEntity(),
+        )
+
+    override suspend fun appendPoints(workoutId: Long, points: List<LocationPoint>) {
+        if (points.isNotEmpty()) locationPointDao.insertAll(points.map { it.toEntity(workoutId) })
+    }
+
+    override suspend fun updateProgress(workout: Workout) {
+        require(workout.status != WorkoutStatus.COMPLETED) { "Use completeWorkout to finish a workout" }
+        workoutDao.updateProgress(workout.toEntity())
+    }
+
+    override suspend fun findUnfinishedWorkout(): Workout? = workoutDao.findUnfinished()?.toDomain()
+
+    override suspend fun getPoints(workoutId: Long): List<LocationPoint> =
+        locationPointDao.getForWorkoutInRecordingOrder(workoutId).map { it.toDomain() }
+
+    override suspend fun getAcceptedPoints(workoutId: Long): List<LocationPoint> =
+        locationPointDao.getAcceptedInRecordingOrder(workoutId).map { it.toDomain() }
+
+    override suspend fun completeWorkout(workout: Workout, splits: List<Split>): Boolean =
+        workoutDao.completeWorkout(workout.toEntity(), splits.map { it.toEntity(workout.id) })
+
+    override suspend fun discardUnfinishedWorkout(workoutId: Long): Boolean = workoutDao.deleteUnfinished(workoutId) > 0
 }
 
 internal class OfflinePersonalRecordRepository @Inject constructor(

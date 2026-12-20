@@ -8,8 +8,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object HomeDestination
 
-fun NavGraphBuilder.homeScreen(onStartActivity: () -> Unit, onSetGoal: () -> Unit) {
+fun NavGraphBuilder.homeScreen(onStartActivity: () -> Unit, onSetGoal: () -> Unit, onOpenWorkout: (Long) -> Unit) {
     composable<HomeDestination> {
-        HomeRoute(onStartActivity = onStartActivity, onSetGoal = onSetGoal)
+        HomeRoute(onStartActivity = onStartActivity, onSetGoal = onSetGoal, onOpenWorkout = onOpenWorkout)
     }
 }

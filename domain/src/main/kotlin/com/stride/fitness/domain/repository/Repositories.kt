@@ -37,6 +37,40 @@ interface WorkoutRepository {
     suspend fun deleteWorkout(id: Long): Boolean
 }
 
+/**
+ * Persistence for a workout while it is being recorded. A workout row is created when tracking
+ * starts (status IN_PROGRESS), GPS points are appended in batches, and completion turns the same
+ * row into a COMPLETED workout, so a session can be recovered after the process dies and can
+ * never be saved twice.
+ */
+interface TrackingRepository {
+    /** Creates the IN_PROGRESS row for a new session. @return the workout id. */
+    suspend fun createInProgressWorkout(activityType: ActivityType, startTime: Instant): Long
+
+    suspend fun appendPoints(workoutId: Long, points: List<LocationPoint>)
+
+    /** Stores a progress snapshot (status IN_PROGRESS or PAUSED). Ignored once the workout is completed. */
+    suspend fun updateProgress(workout: Workout)
+
+    /** The most recent workout that was never completed, if any. */
+    suspend fun findUnfinishedWorkout(): Workout?
+
+    /** Every stored point (raw and accepted) of a workout, in recording order. */
+    suspend fun getPoints(workoutId: Long): List<LocationPoint>
+
+    /** Accepted points only, in recording order (route drawing). */
+    suspend fun getAcceptedPoints(workoutId: Long): List<LocationPoint>
+
+    /**
+     * Atomically marks the workout COMPLETED with its final metrics and replaces its splits.
+     * @return false when the workout does not exist or was already completed (nothing changes).
+     */
+    suspend fun completeWorkout(workout: Workout, splits: List<Split>): Boolean
+
+    /** Deletes an unfinished workout and its points. @return true if something was deleted. */
+    suspend fun discardUnfinishedWorkout(workoutId: Long): Boolean
+}
+
 interface PersonalRecordRepository {
     fun observeRecords(): Flow<List<PersonalRecord>>
 

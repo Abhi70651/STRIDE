@@ -1,5 +1,6 @@
 package com.stride.fitness.core.designsystem.component
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,9 +29,9 @@ import java.time.format.FormatStyle
 
 private val dateFormatter: DateTimeFormatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
 
-/** One workout in a list: activity icon, date, distance, duration and pace. */
+/** One workout in a list: activity icon, date, distance, duration and pace. Tappable when [onClick] is set. */
 @Composable
-fun WorkoutRow(workout: Workout, units: UnitSystem, modifier: Modifier = Modifier) {
+fun WorkoutRow(workout: Workout, units: UnitSystem, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     val activity = stringResource(workout.activityType.labelRes)
     val date = dateFormatter.format(workout.startTime.atZone(ZoneId.systemDefault()))
     val distance = MetricFormatter.distance(workout.distanceM, units).toString()
@@ -40,6 +41,7 @@ fun WorkoutRow(workout: Workout, units: UnitSystem, modifier: Modifier = Modifie
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(vertical = 12.dp)
             .clearAndSetSemantics { contentDescription = "$activity, $date, $distance, $duration, $pace" },
         verticalAlignment = Alignment.CenterVertically,

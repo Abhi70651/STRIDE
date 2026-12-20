@@ -25,8 +25,8 @@ android {
 
     defaultConfig {
         applicationId = "com.stride.fitness"
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
     }
 
     signingConfigs {
@@ -74,6 +74,7 @@ dependencies {
     implementation(project(":feature:progress"))
     implementation(project(":feature:profile"))
     implementation(project(":feature:settings"))
+    implementation(project(":feature:tracking"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)

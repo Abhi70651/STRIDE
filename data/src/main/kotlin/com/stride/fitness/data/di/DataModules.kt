@@ -7,10 +7,12 @@ import com.stride.fitness.data.repository.DataStoreSettingsRepository
 import com.stride.fitness.data.repository.OfflineBackupMetadataRepository
 import com.stride.fitness.data.repository.OfflinePersonalRecordRepository
 import com.stride.fitness.data.repository.OfflineUserProfileRepository
+import com.stride.fitness.data.repository.OfflineTrackingRepository
 import com.stride.fitness.data.repository.OfflineWorkoutRepository
 import com.stride.fitness.domain.repository.BackupMetadataRepository
 import com.stride.fitness.domain.repository.PersonalRecordRepository
 import com.stride.fitness.domain.repository.SettingsRepository
+import com.stride.fitness.domain.repository.TrackingRepository
 import com.stride.fitness.domain.repository.UserProfileRepository
 import com.stride.fitness.domain.repository.WorkoutRepository
 import com.stride.fitness.domain.usecase.DeleteWorkoutUseCase
@@ -55,6 +57,7 @@ internal abstract class RepositoryModule {
     @Binds abstract fun userProfileRepository(impl: OfflineUserProfileRepository): UserProfileRepository
     @Binds abstract fun backupMetadataRepository(impl: OfflineBackupMetadataRepository): BackupMetadataRepository
     @Binds abstract fun settingsRepository(impl: DataStoreSettingsRepository): SettingsRepository
+    @Binds abstract fun trackingRepository(impl: OfflineTrackingRepository): TrackingRepository
 }
 
 @Module

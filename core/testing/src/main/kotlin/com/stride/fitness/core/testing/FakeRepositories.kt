@@ -12,6 +12,7 @@ import com.stride.fitness.domain.model.WorkoutDetail
 import com.stride.fitness.domain.model.WorkoutStatus
 import com.stride.fitness.domain.repository.PersonalRecordRepository
 import com.stride.fitness.domain.repository.SettingsRepository
+import com.stride.fitness.domain.repository.TrackingRepository
 import com.stride.fitness.domain.repository.UserProfileRepository
 import com.stride.fitness.domain.repository.WorkoutRepository
 import kotlinx.coroutines.flow.Flow
@@ -91,4 +92,67 @@ class FakeSettingsRepository(initial: AppSettings = AppSettings()) : SettingsRep
 
     override suspend fun setLastActivityType(activityType: ActivityType) =
         settings.update { it.copy(lastActivityType = activityType) }
+}
+
+/**
+ * In-memory [TrackingRepository] with the same rules as the Room implementation: completion
+ * happens at most once, progress updates never touch a completed workout. Counts writes so
+ * tests can check that GPS points are batched.
+ */
+class FakeTrackingRepository : TrackingRepository {
+    val workouts = MutableStateFlow<Map<Long, Workout>>(emptyMap())
+    val splits = mutableMapOf<Long, List<Split>>()
+    val points = mutableMapOf<Long, MutableList<LocationPoint>>()
+    var appendCalls = 0
+        private set
+    var completeCalls = 0
+        private set
+    var failWrites = false
+    private var nextId = 1L
+
+    override suspend fun createInProgressWorkout(activityType: ActivityType, startTime: Instant): Long {
+        val id = nextId++
+        workouts.update {
+            it + (id to TestData.workout(startTime, distanceM = 0.0, durationMs = 0, activityType = activityType, status = WorkoutStatus.IN_PROGRESS, id = id).copy(endTime = null))
+        }
+        return id
+    }
+
+    override suspend fun appendPoints(workoutId: Long, points: List<LocationPoint>) {
+        check(!failWrites) { "write failed" }
+        appendCalls++
+        this.points.getOrPut(workoutId) { mutableListOf() } += points.map { it.copy(workoutId = workoutId) }
+    }
+
+    override suspend fun updateProgress(workout: Workout) {
+        check(!failWrites) { "write failed" }
+        val stored = workouts.value[workout.id] ?: return
+        if (stored.status == WorkoutStatus.COMPLETED) return
+        workouts.update { it + (workout.id to workout) }
+    }
+
+    override suspend fun findUnfinishedWorkout(): Workout? =
+        workouts.value.values.filter { it.status != WorkoutStatus.COMPLETED }.maxByOrNull { it.startTime }
+
+    override suspend fun getPoints(workoutId: Long): List<LocationPoint> = points[workoutId].orEmpty().toList()
+
+    override suspend fun getAcceptedPoints(workoutId: Long): List<LocationPoint> = getPoints(workoutId).filter { it.isAccepted }
+
+    override suspend fun completeWorkout(workout: Workout, splits: List<Split>): Boolean {
+        check(!failWrites) { "write failed" }
+        completeCalls++
+        val stored = workouts.value[workout.id] ?: return false
+        if (stored.status == WorkoutStatus.COMPLETED) return false
+        workouts.update { it + (workout.id to workout) }
+        this.splits[workout.id] = splits
+        return true
+    }
+
+    override suspend fun discardUnfinishedWorkout(workoutId: Long): Boolean {
+        val stored = workouts.value[workoutId] ?: return false
+        if (stored.status == WorkoutStatus.COMPLETED) return false
+        workouts.update { it - workoutId }
+        points.remove(workoutId)
+        return true
+    }
 }

@@ -1,7 +1,6 @@
 package com.stride.fitness.feature.activityselection
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,18 +9,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -29,6 +25,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.stride.fitness.core.common.units.MetricFormatter
+import com.stride.fitness.core.common.units.UnitSystem
 import com.stride.fitness.core.designsystem.component.SectionHeader
 import com.stride.fitness.core.designsystem.component.StrideCard
 import com.stride.fitness.core.designsystem.component.StrideCardStyle
@@ -40,67 +38,116 @@ import com.stride.fitness.core.designsystem.icon.StrideIcon
 import com.stride.fitness.core.designsystem.icon.StrideIcons
 import com.stride.fitness.core.designsystem.theme.StrideTheme
 import com.stride.fitness.domain.model.ActivityType
-import kotlinx.coroutines.launch
 
 @Composable
-fun TrackRoute(modifier: Modifier = Modifier, viewModel: TrackViewModel = hiltViewModel()) {
+fun TrackRoute(
+    onStartWorkout: (ActivityType) -> Unit,
+    onOpenLiveWorkout: () -> Unit,
+    onOpenWorkoutSummary: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: TrackViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    TrackScreen(state = state, onSelect = viewModel::selectActivity, modifier = modifier)
+    TrackScreen(
+        state = state,
+        onSelect = viewModel::selectActivity,
+        onStart = onStartWorkout,
+        onOpenLiveWorkout = onOpenLiveWorkout,
+        onOpenSavedWorkout = { id ->
+            viewModel.onSavedWorkoutOpened()
+            onOpenWorkoutSummary(id)
+        },
+        modifier = modifier,
+    )
 }
 
 @Composable
-fun TrackScreen(state: TrackUiState, onSelect: (ActivityType) -> Unit, modifier: Modifier = Modifier) {
+fun TrackScreen(
+    state: TrackUiState,
+    onSelect: (ActivityType) -> Unit,
+    onStart: (ActivityType) -> Unit,
+    onOpenLiveWorkout: () -> Unit,
+    onOpenSavedWorkout: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val spacing = StrideTheme.spacing
-    val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-    val notAvailableMessage = stringResource(R.string.track_not_available)
+    Column(
+        modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = spacing.screenHorizontal, vertical = spacing.md),
+    ) {
+        StrideScreenHeader(
+            title = stringResource(R.string.track_title),
+            subtitle = stringResource(R.string.track_subtitle),
+        )
 
-    Box(modifier.fillMaxSize()) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = spacing.screenHorizontal, vertical = spacing.md),
-        ) {
-            StrideScreenHeader(
-                title = stringResource(R.string.track_title),
-                subtitle = stringResource(R.string.track_subtitle),
-            )
-            SectionHeader(stringResource(R.string.track_choose_activity))
-            ActivityGrid(state.activities, state.selected, onSelect)
-
-            Spacer(Modifier.height(spacing.lg))
-            StrideCard(style = StrideCardStyle.Filled, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.track_gps_title), style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(spacing.xs))
-                Text(
-                    stringResource(R.string.track_gps_message),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+        val session = state.session
+        if (session != null) {
+            SessionCard(session, state.units, onOpenLiveWorkout, Modifier.padding(top = spacing.sm))
+        } else if (state.savedWorkoutId != null) {
+            val id = state.savedWorkoutId
+            StrideCard(style = StrideCardStyle.Highlight, modifier = Modifier.fillMaxWidth().padding(top = spacing.sm)) {
+                Text(stringResource(R.string.track_saved_title), style = MaterialTheme.typography.titleLarge)
+                Spacer(Modifier.height(spacing.md))
+                StridePrimaryButton(stringResource(R.string.track_view_summary), { onOpenSavedWorkout(id) })
             }
+        }
 
-            Spacer(Modifier.height(spacing.lg))
-            val selected = state.selected
-            StridePrimaryButton(
-                text = if (selected != null) {
-                    stringResource(R.string.track_start_activity, stringResource(selected.labelRes))
-                } else {
-                    stringResource(R.string.track_start)
-                },
-                leadingIcon = StrideIcons.Track,
-                enabled = selected != null,
-                onClick = {
-                    if (!state.isTrackingAvailable) {
-                        scope.launch {
-                            snackbarHostState.currentSnackbarData?.dismiss()
-                            snackbarHostState.showSnackbar(notAvailableMessage)
-                        }
-                    }
-                },
+        SectionHeader(stringResource(R.string.track_choose_activity))
+        ActivityGrid(state.activities, state.selected, onSelect)
+
+        Spacer(Modifier.height(spacing.lg))
+        StrideCard(style = StrideCardStyle.Filled, modifier = Modifier.fillMaxWidth()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                StrideIcon(StrideIcons.Lock, contentDescription = null, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(spacing.sm))
+                Text(stringResource(R.string.track_gps_title), style = MaterialTheme.typography.titleMedium)
+            }
+            Spacer(Modifier.height(spacing.xs))
+            Text(
+                stringResource(R.string.track_gps_message),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
+
+        Spacer(Modifier.height(spacing.lg))
+        val selected = state.selected
+        StridePrimaryButton(
+            text = if (selected != null) {
+                stringResource(R.string.track_start_activity, stringResource(selected.labelRes))
+            } else {
+                stringResource(R.string.track_start)
+            },
+            leadingIcon = StrideIcons.Track,
+            // One session at a time: while one exists, the card above leads back to it.
+            enabled = selected != null && session == null,
+            onClick = { selected?.let(onStart) },
+        )
+    }
+}
+
+@Composable
+private fun SessionCard(session: SessionSummary, units: UnitSystem, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    val title = when {
+        session.isRecovered -> R.string.track_recovered_title
+        session.isPaused -> R.string.track_paused_title
+        else -> R.string.track_in_progress_title
+    }
+    StrideCard(style = StrideCardStyle.Highlight, modifier = modifier.fillMaxWidth()) {
+        Text(stringResource(title), style = MaterialTheme.typography.titleLarge)
+        Text(
+            stringResource(
+                R.string.track_in_progress_detail,
+                stringResource(session.activityType.labelRes),
+                MetricFormatter.distance(session.distanceM, units).toString(),
+                MetricFormatter.duration(session.elapsedMs),
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Spacer(Modifier.height(StrideTheme.spacing.md))
+        StridePrimaryButton(stringResource(R.string.track_return_to_workout), onOpen, leadingIcon = StrideIcons.Play)
     }
 }
 

@@ -12,6 +12,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -38,6 +39,11 @@ import com.stride.fitness.feature.progress.navigation.ProgressDestination
 import com.stride.fitness.feature.progress.navigation.progressScreen
 import com.stride.fitness.feature.settings.navigation.navigateToSettings
 import com.stride.fitness.feature.settings.navigation.settingsScreen
+import com.stride.fitness.feature.tracking.navigation.LiveWorkoutDestination
+import com.stride.fitness.feature.tracking.navigation.liveWorkoutScreen
+import com.stride.fitness.feature.tracking.navigation.navigateToLiveWorkout
+import com.stride.fitness.feature.tracking.navigation.navigateToWorkoutSummary
+import com.stride.fitness.feature.tracking.navigation.workoutSummaryScreen
 import kotlin.reflect.KClass
 
 /** The five bottom-navigation tabs. */
@@ -54,8 +60,23 @@ enum class TopLevelDestination(
     PROFILE(ProfileDestination, ProfileDestination::class, StrideIcons.Profile, R.string.nav_profile),
 }
 
+/**
+ * @param openLiveWorkout set when the app was opened from the workout notification; the live
+ * screen is shown once and [onLiveWorkoutOpened] is called.
+ */
 @Composable
-fun StrideApp(appVersion: String, navController: NavHostController = rememberNavController()) {
+fun StrideApp(
+    appVersion: String,
+    openLiveWorkout: Boolean = false,
+    onLiveWorkoutOpened: () -> Unit = {},
+    navController: NavHostController = rememberNavController(),
+) {
+    LaunchedEffect(openLiveWorkout) {
+        if (openLiveWorkout) {
+            navController.navigateToLiveWorkout()
+            onLiveWorkoutOpened()
+        }
+    }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val showBottomBar = TopLevelDestination.entries.any { currentDestination.isOn(it) }
@@ -78,9 +99,25 @@ fun StrideApp(appVersion: String, navController: NavHostController = rememberNav
             homeScreen(
                 onStartActivity = { navController.navigateToTopLevel(TopLevelDestination.TRACK) },
                 onSetGoal = { navController.navigateToTopLevel(TopLevelDestination.PROFILE) },
+                onOpenWorkout = { navController.navigateToWorkoutSummary(it) },
             )
-            trackScreen()
-            historyScreen(onStartActivity = { navController.navigateToTopLevel(TopLevelDestination.TRACK) })
+            trackScreen(
+                onStartWorkout = { navController.navigateToLiveWorkout(startActivityType = it) },
+                onOpenLiveWorkout = { navController.navigateToLiveWorkout() },
+                onOpenWorkoutSummary = { navController.navigateToWorkoutSummary(it) },
+            )
+            historyScreen(
+                onStartActivity = { navController.navigateToTopLevel(TopLevelDestination.TRACK) },
+                onOpenWorkout = { navController.navigateToWorkoutSummary(it) },
+            )
+            liveWorkoutScreen(
+                onClose = navController::popBackStack,
+                // The summary replaces the live screen, so Back does not return to a finished session.
+                onWorkoutSaved = { id ->
+                    navController.navigateToWorkoutSummary(id) { popUpTo<LiveWorkoutDestination> { inclusive = true } }
+                },
+            )
+            workoutSummaryScreen(onBack = navController::popBackStack)
             progressScreen()
             profileScreen(onOpenSettings = navController::navigateToSettings)
             settingsScreen(appVersion = appVersion, onBack = navController::popBackStack)

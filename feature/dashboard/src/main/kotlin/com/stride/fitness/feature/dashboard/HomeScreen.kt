@@ -44,9 +44,11 @@ import com.stride.fitness.core.designsystem.component.SectionHeader
 import com.stride.fitness.core.designsystem.component.StrideCard
 import com.stride.fitness.core.designsystem.component.StrideCardStyle
 import com.stride.fitness.core.designsystem.component.StridePrimaryButton
+import com.stride.fitness.core.designsystem.component.StrideHeroSurface
 import com.stride.fitness.core.designsystem.component.StrideTextButton
 import com.stride.fitness.core.designsystem.component.WorkoutRow
 import com.stride.fitness.core.designsystem.icon.StrideIcons
+import com.stride.fitness.core.designsystem.theme.StrideColors
 import com.stride.fitness.core.designsystem.theme.StrideTheme
 import com.stride.fitness.domain.model.PeriodStatistics
 import java.time.LocalDate
@@ -57,11 +59,12 @@ import java.time.format.FormatStyle
 fun HomeRoute(
     onStartActivity: () -> Unit,
     onSetGoal: () -> Unit,
+    onOpenWorkout: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    HomeScreen(state, onStartActivity, onSetGoal, viewModel::retry, modifier)
+    HomeScreen(state, onStartActivity, onSetGoal, viewModel::retry, modifier, onOpenWorkout)
 }
 
 @Composable
@@ -71,6 +74,7 @@ fun HomeScreen(
     onSetGoal: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenWorkout: (Long) -> Unit = {},
 ) {
     val spacing = StrideTheme.spacing
     when (state) {
@@ -101,7 +105,7 @@ fun HomeScreen(
                 }
             } else {
                 items(state.recentWorkouts, key = { it.id }) { workout ->
-                    WorkoutRow(workout, state.units)
+                    WorkoutRow(workout, state.units, onClick = { onOpenWorkout(workout.id) })
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
             }
@@ -109,6 +113,7 @@ fun HomeScreen(
     }
 }
 
+/** Brand hero on the topographic backdrop; the backdrop is always dark, so text is light. */
 @Composable
 private fun Header(state: HomeUiState.Success) {
     val date = remember(state.today) { state.today.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)) }
@@ -119,27 +124,40 @@ private fun Header(state: HomeUiState.Success) {
             Greeting.EVENING -> R.string.home_greeting_evening
         },
     )
-    Column {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    StrideHeroSurface(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large),
+    ) {
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 24.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.home_brand),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = StrideColors.White,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Spacer(Modifier.size(6.dp))
+                Box(
+                    Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(StrideColors.Volt),
+                )
+            }
             Text(
-                text = stringResource(R.string.home_brand),
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.semantics { heading() },
+                text = stringResource(R.string.home_tagline),
+                style = MaterialTheme.typography.labelMedium,
+                color = StrideColors.Volt,
             )
-            Spacer(Modifier.size(6.dp))
-            Box(
-                Modifier
-                    .size(8.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.tertiary),
+            Spacer(Modifier.height(StrideTheme.spacing.xl))
+            Text(date.uppercase(), style = MaterialTheme.typography.labelMedium, color = StrideColors.White.copy(alpha = 0.72f))
+            Text(
+                text = if (state.displayName.isBlank()) greeting else stringResource(R.string.home_greeting_with_name, greeting, state.displayName),
+                style = MaterialTheme.typography.headlineLarge,
+                color = StrideColors.White,
             )
         }
-        Spacer(Modifier.height(StrideTheme.spacing.lg))
-        Text(date.uppercase(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(
-            text = if (state.displayName.isBlank()) greeting else stringResource(R.string.home_greeting_with_name, greeting, state.displayName),
-            style = MaterialTheme.typography.headlineLarge,
-        )
     }
 }
 

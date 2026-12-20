@@ -11,6 +11,7 @@ import com.stride.fitness.core.database.entity.WorkoutWithSplits
 import com.stride.fitness.domain.model.ActivityType
 import com.stride.fitness.domain.model.BackupMetadata
 import com.stride.fitness.domain.model.BackupType
+import com.stride.fitness.domain.model.GpsRejectReason
 import com.stride.fitness.domain.model.LocationPoint
 import com.stride.fitness.domain.model.PersonalRecord
 import com.stride.fitness.domain.model.Split
@@ -105,6 +106,9 @@ fun LocationPointEntity.toDomain() = LocationPoint(
     bearingDeg = bearingDeg,
     timestamp = timestamp,
     isAccepted = isAccepted,
+    segment = segment,
+    activeElapsedMs = activeElapsedMs,
+    rejectReason = rejectReason?.let { parseStoredEnum<GpsRejectReason>(it, "location_points.rejectReason") },
 )
 
 fun LocationPoint.toEntity(workoutId: Long) = LocationPointEntity(
@@ -118,6 +122,9 @@ fun LocationPoint.toEntity(workoutId: Long) = LocationPointEntity(
     bearingDeg = bearingDeg,
     timestamp = timestamp,
     isAccepted = isAccepted,
+    segment = segment,
+    activeElapsedMs = activeElapsedMs,
+    rejectReason = rejectReason?.name,
 )
 
 fun UserProfileEntity.toDomain() = UserProfile(
